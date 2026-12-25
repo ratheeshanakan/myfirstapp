@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flask Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Flask Task Manager</h1>
+        <p class="subtitle">A simple Python Flask + SQLite sample application</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('add_task') }}" method="post" class="add-form">
+            <input name="title" type="text" placeholder="Enter a new task" required>
+            <button type="submit">Add task</button>
+        </form>
+
+        <h2>Your tasks</h2>
+        {% if tasks %}
+            <ul class="tasks">
+            {% for task in tasks %}
+                <li class="{{ 'completed' if task['completed'] else '' }}">
+                    <span>{{ task['title'] }}</span>
+                    <div class="actions">
+                        <form action="{{ url_for('complete_task', task_id=task['id']) }}" method="post">
+                            <button class="secondary" type="submit">
+                                {{ 'Undo' if task['completed'] else 'Complete' }}
+                            </button>
+                        </form>
+                        <form action="{{ url_for('delete_task', task_id=task['id']) }}" method="post">
+                            <button class="danger" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No tasks yet. Add your first task above.</p>
+        {% endif %}
+    </main>
+</body>
+</html>
